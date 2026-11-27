@@ -1,0 +1,30 @@
+{
+  "SchemaVersion": 1,
+  "Name": "predict",
+  "Help": "Usage: predict --input FILE [--gpu INDEX] [-o OUTPUT]\nINDEX is the logical GPU ordinal after CUDA_VISIBLE_DEVICES filtering.",
+  "Version": "predict training simulation 1.0",
+  "Arguments": [
+    {"Id": "input", "Kind": "option", "Flags": ["-i", "--input"], "Required": true},
+    {"Id": "gpu", "Kind": "option", "Flags": ["--gpu"], "Default": "0"},
+    {"Id": "output", "Kind": "option", "Flags": ["-o", "--output"], "Default": "prediction.txt"}
+  ],
+  "Rules": [
+    {
+      "When": [{"Kind": "file-exists", "Value": "{{input}}", "Negate": true}],
+      "Error": "predict: input {{input}} is unavailable\n",
+      "ExitCode": 1
+    },
+    {
+      "When": [{"Kind": "gpu-visible", "Value": "{{gpu}}", "Negate": true}],
+      "Error": "predict: GPU {{gpu}} is unavailable\n",
+      "ExitCode": 1
+    },
+    {
+      "Output": "Queued virtual job on GPU {{gpu}}. Wrote {{output}}.\n",
+      "Effects": [
+        {"Kind": "write-file", "Path": "{{output}}", "Content": "training sample: {{input}}\nsynthetic score: 0.82\n"},
+        {"Kind": "start-process", "VisibleGpuIndex": "{{gpu}}", "Process": {"Pid": 0, "Command": "predict", "Arguments": "--input {{input}} --gpu {{gpu}}", "State": "R", "MemoryMiB": 512, "CpuPercent": 35, "GpuMemoryMiB": 768, "GpuUtilPercent": 17}}
+      ]
+    }
+  ]
+}

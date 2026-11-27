@@ -1,0 +1,25 @@
+{
+  "SchemaVersion": 1,
+  "Name": "fastp",
+  "Help": "Usage: fastp -i INPUT -o OUTPUT [--html REPORT]\nTraining example for a single virtual input.",
+  "Version": "fastp training simulation 1.0",
+  "Arguments": [
+    {"Id": "input", "Kind": "option", "Flags": ["-i", "--in1"], "Required": true},
+    {"Id": "output", "Kind": "option", "Flags": ["-o", "--out1"], "Required": true},
+    {"Id": "report", "Kind": "option", "Flags": ["--html"], "Default": "fastp.html"}
+  ],
+  "Rules": [
+    {
+      "When": [{"Kind": "file-exists", "Value": "{{input}}", "Negate": true}],
+      "Error": "fastp: input {{input}} is unavailable\n",
+      "ExitCode": 1
+    },
+    {
+      "Output": "Virtual output: {{output}}\nVirtual report: {{report}}\n",
+      "Effects": [
+        {"Kind": "write-file", "Path": "{{output}}", "Content": "@training-read\nACGT\n+\nIIII\n"},
+        {"Kind": "write-file", "Path": "{{report}}", "Content": "<!doctype html><title>fastp training report</title><p>1 simulated read kept</p>\n"}
+      ]
+    }
+  ]
+}

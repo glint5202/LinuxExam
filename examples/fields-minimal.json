@@ -1,0 +1,4 @@
+[
+  {"Id": "name", "Label": "姓名", "Required": true, "Filename": true, "Report": true},
+  {"Id": "student_id", "Label": "学号", "Required": true, "Filename": true, "Match": true, "Report": true}
+]

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linux 实操试卷源文件 v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["Version", "Id", "Title", "Fields", "Questions"],
+  "properties": {
+    "Version": {"const": 1},
+    "Id": {"$ref": "#/$defs/id"},
+    "Title": {"type": "string", "minLength": 1},
+    "Instructions": {"type": ["string", "null"]},
+    "Email": {"type": ["string", "null"]},
+    "Minutes": {"type": "integer", "minimum": 1, "maximum": 10080},
+    "NetworkTime": {"type": "boolean"},
+    "ShowPoints": {"type": "boolean", "default": true, "description": "在学生面板显示各小问分值"},
+    "PreExamInstructions": {"type": ["string", "null"], "description": "输入开考密钥前公开展示的说明"},
+    "GlobalMachine": {"anyOf": [{"$ref": "software-template.schema.json#/$defs/machine"}, {"type": "null"}], "description": "未单独覆盖的大题使用的初始机器配置"},
+    "MachineOverrides": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}, "description": "继续使用各自 Initial.Machine 的大题 ID"},
+    "GlobalFiles": {"type": "object", "propertyNames": {"pattern": "^/"}, "additionalProperties": {"$ref": "#/$defs/node"}, "description": "按绝对路径预置的文件和目录，本题同路径条目优先"},
+    "GlobalEnv": {"type": "object", "propertyNames": {"pattern": "^[A-Za-z_][A-Za-z0-9_]*$"}, "additionalProperties": {"type": "string"}, "description": "按名称预置的环境变量，本题同名变量优先"},
+    "Fields": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/field"}},
+    "Questions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/question"}},
+    "Templates": {"type": "array", "items": {"$ref": "software-template.schema.json"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1},
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Id", "Label"],
+      "properties": {
+        "Id": {"$ref": "#/$defs/id"},
+        "Label": {"type": "string", "minLength": 1},
+        "Required": {"type": "boolean"},
+        "Filename": {"type": "boolean"},
+        "Match": {"type": "boolean", "description": "将本字段用于重复答卷判定。同场考试中，所选字段值全部相同的答卷会被提示复核。"},
+        "Report": {"type": "boolean"}
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Id", "Prompt", "Parts"],
+      "properties": {
+        "Id": {"$ref": "#/$defs/id"},
+        "Prompt": {"type": "string", "minLength": 1},
+        "Bonus": {"type": "boolean"},
+        "Notes": {"type": ["string", "null"]},
+        "Parts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/part"}},
+        "Initial": {"$ref": "#/$defs/scene"}
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Id", "Prompt", "Points"],
+      "properties": {
+        "Id": {"$ref": "#/$defs/id"},
+        "Prompt": {"type": "string", "minLength": 1},
+        "Points": {"type": "number", "minimum": 0}
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Cwd": {"type": "string", "pattern": "^/"},
+        "Files": {"type": "object", "propertyNames": {"pattern": "^/"}, "additionalProperties": {"$ref": "#/$defs/node"}},
+        "Env": {"type": "object", "additionalProperties": {"type": "string"}},
+        "Trace": {"type": "array", "items": {"type": "string"}},
+        "Mode": {"type": "string"},
+        "Editor": {"type": "object", "additionalProperties": {"type": "string"}},
+        "ExitCode": {"type": "integer", "minimum": 0, "maximum": 255},
+        "Machine": {"$ref": "software-template.schema.json#/$defs/machine"},
+        "Templates": {"type": "array", "items": {"$ref": "software-template.schema.json"}}
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Dir": {"type": "boolean"},
+        "Text": {"type": ["string", "null"]},
+        "Size": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+        "Executable": {"type": "boolean"},
+        "Mode": {"type": ["string", "null"], "pattern": "^[0-7]{3,4}$", "description": "八进制权限，如 0640、0777。未指定时沿用目录 0755、可执行文件 0755、普通文件 0644。"},
+        "Members": {"type": ["object", "null"], "additionalProperties": {"$ref": "#/$defs/node"}}
+      }
+    }
+  }
+}
