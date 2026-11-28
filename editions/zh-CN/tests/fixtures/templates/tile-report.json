@@ -1,0 +1,34 @@
+{
+  "SchemaVersion": 1,
+  "Name": "tile-report",
+  "Aliases": ["tilereport"],
+  "Help": "Usage: tile-report INPUT [-o REPORT] [--style brief|full] [--check]",
+  "Version": "tile-report practice 1.0",
+  "UsageError": "Try tile-report --help.",
+  "Arguments": [
+    {"Id": "input", "Kind": "positional", "Required": true},
+    {"Id": "output", "Kind": "option", "Flags": ["-o", "--output"], "Default": "tiles.tsv"},
+    {"Id": "style", "Kind": "option", "Flags": ["--style"], "Default": "brief", "Choices": ["brief", "full"]},
+    {"Id": "check", "Kind": "switch", "Flags": ["--check"]}
+  ],
+  "Rules": [
+    {
+      "When": [{"Kind": "file-exists", "Value": "{{input}}", "Negate": true}],
+      "Error": "tile-report: could not read {{input}}\n",
+      "ExitCode": 1
+    },
+    {
+      "When": [{"Kind": "present", "Value": "check"}],
+      "Output": "Input available: {{input}}\n"
+    },
+    {
+      "When": [{"Kind": "equals", "Value": "{{style}}", "Expected": "full"}],
+      "Output": "Wrote full report to {{output}}\n",
+      "Effects": [{"Kind": "write-file", "Path": "{{output}}", "Content": "tile\tstatus\tnode\nA17\tready\t{{host}}\nA18\tready\t{{host}}\n"}]
+    },
+    {
+      "Output": "Wrote brief report to {{output}}\n",
+      "Effects": [{"Kind": "write-file", "Path": "{{output}}", "Content": "tile\tstatus\nA17\tready\nA18\tready\n"}]
+    }
+  ]
+}

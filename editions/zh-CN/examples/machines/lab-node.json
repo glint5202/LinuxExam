@@ -1,0 +1,32 @@
+{
+  "Hostname": "training-node",
+  "CpuModel": "AMD EPYC 7313P 16-Core Processor",
+  "Sockets": 1,
+  "CoresPerSocket": 16,
+  "ThreadsPerCore": 2,
+  "CpuSystemPercent": 3.5,
+  "CpuWaitPercent": 1.25,
+  "MemoryMiB": 65536,
+  "MemoryUsedMiB": 9728,
+  "SwapMiB": 8192,
+  "SwapUsedMiB": 64,
+  "UptimeMinutes": 1770,
+  "LoadAverage": [3.42, 2.15, 1.48],
+  "DriverVersion": "550.54.15",
+  "DriverCudaVersion": "12.4",
+  "ToolkitCudaVersion": "12.3",
+  "Disks": [
+    {"Device": "/dev/vda1", "Mount": "/", "FsType": "ext4", "SizeMiB": 81920, "UsedMiB": 26624},
+    {"Device": "/dev/vdb", "Mount": "/data", "FsType": "xfs", "SizeMiB": 8388608, "UsedMiB": 2359296}
+  ],
+  "Gpus": [
+    {"Index": 0, "Name": "NVIDIA RTX A4000", "BusId": "00000000:21:00.0", "MemoryMiB": 16384, "ReservedMiB": 64, "TemperatureC": 64, "IdleUtilPercent": 0},
+    {"Index": 1, "Name": "NVIDIA RTX A4000", "BusId": "00000000:43:00.0", "MemoryMiB": 16384, "ReservedMiB": 48, "TemperatureC": 37, "IdleUtilPercent": 0}
+  ],
+  "Processes": [
+    {"Pid": 1, "User": "root", "Command": "systemd", "State": "S", "MemoryMiB": 16, "CpuPercent": 0, "Killable": false},
+    {"Pid": 176, "User": "root", "Command": "sshd", "Arguments": "-D", "State": "S", "MemoryMiB": 12, "CpuPercent": 0, "Killable": false},
+    {"Pid": 2713, "User": "student", "Command": "tile_stats", "Arguments": "--input /data/tiles", "State": "R", "MemoryMiB": 1024, "CpuPercent": 186.4},
+    {"Pid": 4821, "User": "student", "Command": "render_job", "Arguments": "--gpu 0 --input /data/tiles", "State": "R", "MemoryMiB": 1792, "CpuPercent": 62.8, "GpuIndex": 0, "GpuMemoryMiB": 8192, "GpuUtilPercent": 78}
+  ]
+}

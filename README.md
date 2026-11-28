@@ -1,80 +1,39 @@
-# LinuxExam 1.0.0（预发行版）
+# LinuxExam
 
-[下载 Windows x64 教师便携版](https://github.com/sbfrbfsbf/LinuxExam/releases/download/v1.0.0/LinuxExam-Teacher-Windows-x64-1.0.0.zip) · [教师手册](docs/teacher-guide.md) · [学生手册](docs/student-guide.md) · [教师 CLI](docs/cli.md) · [MIT 许可证](LICENSE)
+LinuxExam 是一款 Windows 便携式 Linux 实操考试工具。教师配置试题和虚拟环境，学生在模拟终端操作并提交加密答卷，教师在本地查看命令、文件变化和文字答案并评分。
 
-教师下载便携版，完整解压后运行 `teacher.exe`。学生向任课教师领取本场学生包和开考口令，交卷后将生成的 `.examanswer` 文件发给教师。
+LinuxExam is a portable Windows application for practical Linux exams. Teachers prepare questions and simulated environments. Students work in a terminal and submit encrypted answers. Teachers review terminal history, virtual files and written responses locally.
 
-本版面向 Windows 10/11 x64 和 .NET Framework 4.8。正式考试前，请用拟发布的试卷做一次交卷、收卷和成绩导出测试，并核对本版已知限制。[已知问题与使用注意](docs/known-issues.md)
+## 下载与使用 · Download and run
 
-LinuxExam 是用于 Windows 的便携式 Linux 实操考试软件。教师制作一次性考试包，学生在本机的模拟终端作答，交回一份加密附件，教师人工阅卷。虚拟服务器的 CPU、GPU、磁盘、文件和环境变量可以全卷预设，也可逐题调整。科研工具由教师编辑的模板模拟，考生电脑无需实际配备题设硬件或安装科研软件。
+教师从 GitHub Releases 选择对应语言的教师包，完整解压到可写目录，运行 `teacher.exe`。学生从任课教师处领取本场考试生成的学生 ZIP 和开考口令。教师保管本场的 `teacher.key` 和 `teacher-source.json`。[下载 / Downloads](https://github.com/glint5202/LinuxExam/releases)
 
-随包的 FastQC 模板用于练习批处理。演示卷第三题要求编写脚本，用 `for` 逐一处理三个虚拟测序文件并生成三份独立的 HTML 报告。教师可以另行添加课程需要的软件模板。[软件模板说明](docs/templates.md)
+Choose the teacher ZIP for your language under Releases. Extract the entire archive to a writable folder and launch `teacher.exe`. Students receive the exam-specific student ZIP and password from their teacher. Keep the matching private key and teacher copy for grading.
 
-**通过 AI 或脚本操作教师端**可从 `teacher-cli.exe --help` 开始。逐条运行 `teacher-cli.exe help 命令名` 可获得参数和 JSON 示例。出卷、连续试运行、学生视角预演、发布、收卷和批改都支持无界面操作。[教师 CLI 工作流与示例](docs/cli.md)
+| Edition | Teacher ZIP (1.0.0) | Guides |
+| --- | --- | --- |
+| 中文 | `LinuxExam-Teacher-Windows-x64-1.0.0.zip` | [教师手册](editions/zh-CN/docs/teacher-guide.md) · [学生手册](editions/zh-CN/docs/student-guide.md) · [命令行](editions/zh-CN/docs/cli.md) |
+| English | `LinuxExam-Teacher-Windows-x64-EN-1.0.0.zip` | [Teacher guide](editions/en/docs/teacher-guide.md) · [Student guide](editions/en/docs/student-guide.md) · [CLI reference](editions/en/docs/cli.md) |
 
-![学生端合成试考：模拟终端、题面和小问作答区](docs/images/student-terminal.png)
+两种版本均支持中英文试题和答案。系统目标为 Windows 10/11 x64 与 .NET Framework 4.8 或更高的 4.x 版本。实机验收环境为 Windows 11 x64。两种版本的交叉测试覆盖了续答、交卷和教师解密回读。[版本说明](RELEASE_NOTES.md) · [当前已知问题](KNOWN-ISSUES.md)
 
-## 此预发行版的已知问题
+Both editions accept English and Chinese exam content. They target Windows 10/11 x64 with .NET Framework 4.8 or a later 4.x version. Workstation testing used Windows 11 x64 and included cross-edition resume, submission and grading. [Release notes](RELEASE_NOTES.md) · [Known issues](KNOWN-ISSUES.md)
 
-| 使用场景 | 现象与处理 |
-| --- | --- |
-| GUI 和 CLI 交替评分 | 先前打开的 GUI 保存时可能覆盖 CLI 刚写入的分数。请一次只用一个入口写同一评分文件，切换前保存并关闭，切换回来时重新打开。 |
-| 收卷目录新增附件 | GUI 直接导出可读答卷可能漏掉后来收到的附件。先重新点“导入答卷”，核对人数，再导出。CLI 的 `export-review` 每次都会重新扫描。 |
-| 学生解压目录较深，或磁盘写入失败 | 自检通过也可能遇到路径过长；请选择较短的可写目录。中途保存失败时，先核对命令历史和虚拟文件，再决定是否重试。 |
-| 评语和成绩导出 | 只写评语可能丢失；请同时填写分数。CLI 导出前先确认评分文件存在，新一轮成绩使用新的输出目录，并核对已评人数。 |
-| 模拟 Linux 题与兼容性 | `ls -t` 尚未按时间排序，`df` 显示预设容量。已在 Windows 11 x64 验证，Windows 10 x64 尚待实机验收。 |
+## 源码与构建 · Source and build
 
-查看[完整已知问题及规避办法](docs/known-issues.md)和[测试覆盖范围](docs/verification.md)。
+每个语言目录都是完整源码，含示例、测试与打包脚本。在 Windows PowerShell 中从仓库根目录运行以下命令可构建并测试英文版。构建中文版时，将首行目录换为 `editions/zh-CN`。
 
-## 开一场考试
-
-1. 在有写权限的短路径下完整解压教师包，运行 `teacher.exe`。教师包内的 `templates` 目录存放已编译的学生程序，请与教师端放在一起。
-2. 打开演示试卷，在“基本信息”编辑考试名称、时长、教师邮箱、考前说明和考试说明。在“题目与场景”编辑大题和各小问的题干。演示卷使用姓名、学号、联系电话，默认成绩表省略联系电话。可新增或重命名字段，也可以选中误加的行后点击“删除所选字段”，并选择哪些字段用于文件命名、重复答卷判定和成绩表。导入同场考试的答卷时，勾选的字段均已填写且值全部相同，教师端就会提示重复身份，并保留答卷供复核。教师设计稿和私有阅卷备注请保存在自己的教学目录。
-3. 在“基本信息 → 编辑全局 Linux 配置…”统一设置机器、预置文件与目录、环境变量。大题继承全局设置，同名文件与变量可在题内覆盖，独立硬件在该题的“计算资源”中设置。软件模板支持参数、别名、条件、输出、退出码、虚拟文件和进程。使用试运行检查命令和文件变化；发卷前从教师工作台打开「临时学生端」，生成后可启动学生图形程序或使用同目录的学生 CLI。交卷后可在工作台直接导入临时答卷、查看证据和试评分。清空临时学生端会一并删除其程序、私钥、存档和答卷。 [软件模板说明](docs/templates.md)
-4. 在顶部点击“发布学生包…”并选择目录，即可生成**正式学生 ZIP**。程序会自动生成开考口令，也可预先在“发布”页填写。只发送 ZIP，开考时另外公布口令。生成目录里的 `teacher.key` 和 `teacher-source.json` 由教师保管并备份，每次发布的密钥独立。学生端身份字段和考前说明在输入密钥前公开显示，请把题面、答案和评分备注放入相应编辑区。
-5. 考生将 ZIP 解压到可写目录，在 `student.exe` 内自检、填写身份和密钥后开始。倒计时从个人首次开考计算；意外退出后，在同一目录重新填写开考时的身份信息和密钥，即可恢复。程序处于关闭状态时跨过截止时间，重开会封卷。手动或自动交卷后按照界面提示，把单个 `.examanswer` 作为邮件附件发送。
-6. 在教师端选择收卷目录和该场私钥。可以直接输入目录路径。批量导入后，用“当前答卷”下拉框、“上一份”或“下一份”切换考生。查看每人的文件变化、命令、交互事件和简答，在“考试过程”核对校时与窗口焦点记录，录入小问得分与评语。正卷与附加题分别汇总。完整证据导出包含身份信息，请按教学资料管理。
-
-**权限题**可以在文件或目录属性中填写八进制权限，例如 `0640`。考生执行 `chmod 777 report.txt` 后，`ls -l report.txt` 会显示 `-rwxrwxrwx`，最终权限随答卷保存。模拟用户拥有场景中的文件，访问检查使用所有者权限位，新建文件使用固定的 `umask 022`。组和其他用户的权限位可设置、显示和评分，特殊位不触发身份切换。
-
-**交给 AI 评阅**时，在教师端“批改”页选择答卷目录和本场 `teacher.key`，可直接点“导出可读答卷…”，程序会导入所选目录并导出。如果同一目录已有本场私钥 teacher.key，会自动使用该文件。每份作答生成一个 Markdown 文件，按试卷配置顺序列出该考生全部登记字段与填写值，同时包含题干、各小问满分与作答、命令及执行结果、虚拟文件和时间记录。可以直接导出未评分的答卷。图形界面和 `teacher-cli.exe export-review` 都在本机生成文件，由教师选择交给谁评阅。
-
-**第一次使用**可以先运行演示卷第一题，在模拟终端执行 `pwd`、`ls -la` 和 `mkdir review`，提前交卷，再用教师端确认新增目录已出现在文件差异中。便携端含有可直接使用的[试考命令示例](docs/cli-preview.md)，源码包还附有 `tests/end-to-end.ps1` 完整回归脚本。
-
-学生端在同一页按（1）（2）依次展示本大题的全部小问和作答框。在教师端“基本信息”取消“在学生面板显示分值”，即可隐藏学生界面的分值，教师仍按原分值批改。通过 CLI 制卷时，可在试卷 JSON 中设 `ShowPoints` 为 `false`，用 `PreExamInstructions` 编辑登录页顶部的考前说明，用 `Instructions` 编辑开考后的考试说明。修改考前说明后，请重新发布并分发新学生 ZIP，发布时的说明保存在该包的试卷中。旧试卷默认显示分值。各小问独立保存文字答案，同一大题共用一个终端，命令记录按大题归档。学生端支持 Windows 每显示器 DPI 缩放。登录页的开考密钥明文显示，可直接复制或粘贴。进入题目后，终端支持拖动分隔条调整高度，F11 可以放大或还原，方向键可调出已执行的命令。Tab 补全命令或虚拟路径；有多个候选时先补公共前缀，再按 Tab 查看候选。Vim 在同一终端显示编辑缓冲区、光标和命令行。更新已有考试时可继续使用原试卷、密钥和存档，请将 student.exe.config 与程序一并解压。
-
-## 环境与构建
-
-考生可在开考前双击学生包中的 `check-environment.cmd` 做基础检测，即使学生程序无法启动也能查看结果。程序能启动时，可在登录页点击「检查运行环境」查看详细报告并复制给教师。报告逐项列出检测结果及处理办法，包括 Windows 版本、处理器架构、.NET Framework、学生程序及配置文件、考试包和作答目录写入权限。该检测在本机进行，无需输入姓名或开考口令，也不会开始计时。
-
-检测使用注册表的 Release 值判定 .NET Framework 4.8 或更高版本（最低 528040）。[微软版本检测说明](https://learn.microsoft.com/en-us/dotnet/framework/install/how-to-determine-which-versions-are-installed)
-
-目标为 Windows 10/11 x64、.NET Framework 4.8 或更新的 4.x 运行时和可用的 Windows 桌面。运行时来自操作系统，程序使用系统字体、WinForms 和 Windows 加密组件。没有 NuGet 依赖。考试应用的文件写入限于选定的考试、作答及导出目录。请避免层级过深的解压路径，.NET Framework 部分文件操作受系统路径长度设置影响。
-
-在 Windows PowerShell 5.1 或 PowerShell 7 中从源码根目录运行：
+Each edition contains its own source, examples, tests and packaging script. Run the following from the repository root for English, or choose `editions/zh-CN` for Chinese.
 
 ```powershell
+Set-Location editions/en
 .\build.ps1
-.\test.ps1 -CheckClosedDeadline
+.\test.ps1
 .\tools\package.ps1
 ```
 
-构建脚本调用系统 x64 C# 编译器，生成桌面和控制台入口。产物默认在 `artifacts/portable`，公开源码包与教师包由发布脚本写入 `artifacts/release`。源码发布清单可人工审查。本地测试使用随机生成的身份夹具标识和临时密钥，不需要实际考生资料。网络校时测试需要单独启用。
+构建结果位于该语言目录的 `artifacts/portable`，ZIP 位于 `artifacts/release`。Builds write the portable application to `artifacts/portable` and the archives to `artifacts/release` under the selected edition. [中文项目说明](editions/zh-CN/README.md) · [English project guide](editions/en/README.md)
 
-## 命令行与数据处理
+## 许可 · License
 
-- 教师端支持配置校验、模板管理、试运行、发布、收卷、查看证据、人工记分和导出。正式学生端在图形界面提供自检，临时学生端另外提供命令行入口。 [CLI 手册](docs/cli.md)
-- 教师在“批改 → 考试过程”和可读答卷中，可核对考生机的本地时间、时区偏移、网络 UTC 和来源。即使离线或关闭校时，答卷也保存本地时间与校时状态。
-- LinuxExam 实现课程所需的 Shell 和 Vim 子集。未支持的命令会产生错误并记入作答记录。教师可通过临时学生端在发卷前试做；支持情况及限制以实际发行版本和测试用例为准。
-- 开考前保护、考生端记录、联网校时、数据披露和清理见 [隐私与考试记录](docs/privacy.md)。项目代码、素材和许可核查见 [来源核查](docs/provenance.md)。
-- 本项目原创程序、文档和演示材料采用 [MIT](LICENSE)。用户的试卷、身份和答卷保留各自权属。第三方组件和教学模拟的关系见 [分发说明](THIRD-PARTY-NOTICES.md)。
-
-## 为什么做这个项目
-
-我是做生物信息的。刚进实验室的学生，迟早要用到 Linux。现在问 AI 就能拿到一串命令，我发现大家从头学 Linux 基础的动力比以前少了。可实验室用的是公用集群，如果还没弄清一条命令会改哪些文件，就照着 AI 的回答去跑，我担心一次误操作会影响其他人的工作。所以我打算让新同学先过一次 Linux 基础考试，通过了再用服务器。
-
-考 Linux，我还是想看学生实际动手，也想通过几道简答题听听他们怎么理解自己的操作。考虑到学校的网络安全要求，我们没有能拿来提供在线考试服务的机器，这才有了 LinuxExam。在满足运行要求的 Windows 电脑上，学生把考试包解压就能答题，不用另外安装 Linux 或虚拟机。
-
-我在教师端设好模拟的 Linux 环境、出好题，一张卷子生成一个学生端。学生在自己的电脑上答完，把加密答卷用邮件发给我。我可以在教师端看他们敲了哪些命令、最后留下了哪些文件，自己批改，也可以把答卷导出来交给 AI 辅助批改。程序还会记录本地时间、联网校时结果和考试中的操作，遇到疑点时可以回头核对。对我们这样的小实验室，能办一场实操考试，知道哪些同学已经可以上服务器，就够用了。
-
-**关于 AI：** 除了这段作者的话，这个仓库里的其他内容都是 AI 制作的。就连这段话，也是 AI 主动帮我润色的。
+[MIT License](LICENSE) · [中文第三方说明](editions/zh-CN/THIRD-PARTY-NOTICES.md) · [Third-party notices](editions/en/THIRD-PARTY-NOTICES.md)

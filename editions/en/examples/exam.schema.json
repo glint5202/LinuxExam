@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linux practical exam source, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["Version", "Id", "Title", "Fields", "Questions"],
+  "properties": {
+    "Version": {"const": 1},
+    "Id": {"$ref": "#/$defs/id"},
+    "Title": {"type": "string", "minLength": 1},
+    "Instructions": {"type": ["string", "null"]},
+    "Email": {"type": ["string", "null"]},
+    "Minutes": {"type": "integer", "minimum": 1, "maximum": 10080},
+    "NetworkTime": {"type": "boolean"},
+    "ShowPoints": {"type": "boolean", "default": true, "description": "Show point values for individual parts in the student app"},
+    "PreExamInstructions": {"type": ["string", "null"], "description": "Public instructions shown before the exam password is entered"},
+    "GlobalMachine": {"anyOf": [{"$ref": "software-template.schema.json#/$defs/machine"}, {"type": "null"}], "description": "Default machine for questions without an override"},
+    "MachineOverrides": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}, "description": "Question IDs that use their own Initial.Machine"},
+    "GlobalFiles": {"type": "object", "propertyNames": {"pattern": "^/"}, "additionalProperties": {"$ref": "#/$defs/node"}, "description": "Preset files and directories by absolute path. Local entries take precedence."},
+    "GlobalEnv": {"type": "object", "propertyNames": {"pattern": "^[A-Za-z_][A-Za-z0-9_]*$"}, "additionalProperties": {"type": "string"}, "description": "Preset environment variables by name. Local entries take precedence."},
+    "Fields": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/field"}},
+    "Questions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/question"}},
+    "Templates": {"type": "array", "items": {"$ref": "software-template.schema.json"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1},
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Id", "Label"],
+      "properties": {
+        "Id": {"$ref": "#/$defs/id"},
+        "Label": {"type": "string", "minLength": 1},
+        "Required": {"type": "boolean"},
+        "Filename": {"type": "boolean"},
+        "Match": {"type": "boolean", "description": "Use this field for duplicate detection. Flag submissions from the same exam for review when all selected fields match."},
+        "Report": {"type": "boolean"}
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Id", "Prompt", "Parts"],
+      "properties": {
+        "Id": {"$ref": "#/$defs/id"},
+        "Prompt": {"type": "string", "minLength": 1},
+        "Bonus": {"type": "boolean"},
+        "Notes": {"type": ["string", "null"]},
+        "Parts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/part"}},
+        "Initial": {"$ref": "#/$defs/scene"}
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Id", "Prompt", "Points"],
+      "properties": {
+        "Id": {"$ref": "#/$defs/id"},
+        "Prompt": {"type": "string", "minLength": 1},
+        "Points": {"type": "number", "minimum": 0}
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Cwd": {"type": "string", "pattern": "^/"},
+        "Files": {"type": "object", "propertyNames": {"pattern": "^/"}, "additionalProperties": {"$ref": "#/$defs/node"}},
+        "Env": {"type": "object", "additionalProperties": {"type": "string"}},
+        "Trace": {"type": "array", "items": {"type": "string"}},
+        "Mode": {"type": "string"},
+        "Editor": {"type": "object", "additionalProperties": {"type": "string"}},
+        "ExitCode": {"type": "integer", "minimum": 0, "maximum": 255},
+        "Machine": {"$ref": "software-template.schema.json#/$defs/machine"},
+        "Templates": {"type": "array", "items": {"$ref": "software-template.schema.json"}}
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Dir": {"type": "boolean"},
+        "Text": {"type": ["string", "null"]},
+        "Size": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+        "Executable": {"type": "boolean"},
+        "Mode": {"type": ["string", "null"], "pattern": "^[0-7]{3,4}$", "description": "Octal permissions, e.g. 0640 or 0777. Defaults: 0755 for directories and executables, 0644 for ordinary files."},
+        "ModifiedOrder": {"type": ["integer", "null"], "minimum": 0, "maximum": 9223372036854775807, "description": "Modification order within the environment for ls -t. Entries without an order are treated as oldest."},
+        "Members": {"type": ["object", "null"], "additionalProperties": {"$ref": "#/$defs/node"}}
+      }
+    }
+  }
+}

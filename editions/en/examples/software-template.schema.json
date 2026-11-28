@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linux practical software template, version 1",
+  "description": "Rule text, paths and file contents may reference {{argument}}, {{cwd}} and {{host}}.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["SchemaVersion", "Name", "Rules"],
+  "properties": {
+    "SchemaVersion": {"const": 1},
+    "Name": {"$ref": "#/$defs/name"},
+    "Aliases": {"type": "array", "items": {"$ref": "#/$defs/name"}, "uniqueItems": true},
+    "Help": {"$ref": "#/$defs/optionalText"},
+    "Version": {"$ref": "#/$defs/optionalText"},
+    "UsageError": {"$ref": "#/$defs/optionalText"},
+    "NoMatchError": {"$ref": "#/$defs/optionalText"},
+    "NoMatchExitCode": {"$ref": "#/$defs/exitCode"},
+    "EnablePlaceholderFilters": {"type": "boolean", "default": false, "description": "Use {{argument|basename}} for the Linux filename, {{argument|basename:.fastq.gz,.fastq}} to remove the first matching suffix, and {{argument|html}} to escape HTML text."},
+    "Arguments": {"type": "array", "items": {"$ref": "#/$defs/argument"}},
+    "Rules": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/rule"}}
+  },
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$"},
+    "optionalText": {"type": ["string", "null"]},
+    "argumentId": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+    "exitCode": {"type": "integer", "minimum": 0, "maximum": 255},
+    "positiveInt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+    "nonnegativeInt": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+    "percentage": {"type": "integer", "minimum": 0, "maximum": 100},
+    "decimalPercentage": {"type": "number", "minimum": 0, "maximum": 100},
+    "argument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Id"],
+      "properties": {
+        "Id": {"$ref": "#/$defs/argumentId"},
+        "Kind": {"enum": ["positional", "option", "switch"], "default": "positional"},
+        "Flags": {"type": "array", "items": {"type": "string", "pattern": "^--?[A-Za-z0-9][A-Za-z0-9_-]*$"}, "uniqueItems": true},
+        "Default": {"$ref": "#/$defs/optionalText"},
+        "Required": {"type": "boolean"},
+        "Choices": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+      },
+      "allOf": [
+        {"if": {"required": ["Kind"], "properties": {"Kind": {"enum": ["option", "switch"]}}}, "then": {"required": ["Flags"], "properties": {"Flags": {"minItems": 1}}}, "else": {"properties": {"Flags": {"maxItems": 0}}}},
+        {"if": {"required": ["Kind"], "properties": {"Kind": {"const": "switch"}}}, "then": {"properties": {"Default": {"type": "null"}, "Choices": {"maxItems": 0}}}},
+        {"if": {"required": ["Required"], "properties": {"Required": {"const": true}}}, "then": {"properties": {"Default": {"type": "null"}}}}
+      ]
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Kind", "Value"],
+      "properties": {
+        "Kind": {"enum": ["equals", "present", "path-exists", "file-exists", "file-readable", "directory-exists", "gpu-exists", "gpu-visible"]},
+        "Value": {"type": "string"},
+        "Expected": {"$ref": "#/$defs/optionalText"},
+        "Negate": {"type": "boolean"}
+      },
+      "if": {"properties": {"Kind": {"const": "equals"}}},
+      "then": {"required": ["Expected"], "properties": {"Expected": {"type": "string"}}},
+      "else": {"properties": {"Expected": {"type": "null"}}}
+    },
+    "process": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Command"],
+      "properties": {
+        "Pid": {"$ref": "#/$defs/nonnegativeInt"},
+        "User": {"type": "string", "minLength": 1},
+        "Command": {"type": "string", "minLength": 1},
+        "Arguments": {"$ref": "#/$defs/optionalText"},
+        "State": {"enum": ["R", "S", "D", "T", "Z", "I"]},
+        "MemoryMiB": {"$ref": "#/$defs/nonnegativeInt"},
+        "CpuPercent": {"type": "number", "minimum": 0},
+        "GpuIndex": {"anyOf": [{"$ref": "#/$defs/nonnegativeInt"}, {"type": "null"}]},
+        "GpuMemoryMiB": {"$ref": "#/$defs/nonnegativeInt"},
+        "GpuUtilPercent": {"$ref": "#/$defs/percentage"},
+        "Killable": {"type": "boolean"}
+      }
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Kind"],
+      "properties": {
+        "Kind": {"enum": ["mkdir", "write-file", "start-process"]},
+        "Path": {"type": ["string", "null"], "minLength": 1},
+        "Content": {"$ref": "#/$defs/optionalText"},
+        "Process": {"anyOf": [{"$ref": "#/$defs/process"}, {"type": "null"}]},
+        "VisibleGpuIndex": {"type": ["string", "null"], "minLength": 1}
+      },
+      "oneOf": [
+        {"required": ["Path"], "properties": {"Kind": {"const": "mkdir"}, "Path": {"type": "string"}, "Process": {"type": "null"}, "VisibleGpuIndex": {"type": "null"}, "Content": {"type": "null"}}},
+        {"required": ["Path"], "properties": {"Kind": {"const": "write-file"}, "Path": {"type": "string"}, "Process": {"type": "null"}, "VisibleGpuIndex": {"type": "null"}}},
+        {"required": ["Process"], "properties": {"Kind": {"const": "start-process"}, "Process": {"type": "object"}, "Path": {"type": "null"}, "Content": {"type": "null"}}}
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "When": {"type": "array", "items": {"$ref": "#/$defs/condition"}},
+        "Output": {"$ref": "#/$defs/optionalText"},
+        "Error": {"$ref": "#/$defs/optionalText"},
+        "ExitCode": {"$ref": "#/$defs/exitCode"},
+        "Effects": {"type": "array", "items": {"$ref": "#/$defs/effect"}}
+      },
+      "if": {"required": ["ExitCode"], "properties": {"ExitCode": {"minimum": 1}}},
+      "then": {"properties": {"Effects": {"maxItems": 0}}}
+    },
+    "disk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Device", "Mount", "SizeMiB"],
+      "properties": {
+        "Device": {"type": "string", "pattern": "^/"},
+        "Mount": {"type": "string", "pattern": "^/"},
+        "FsType": {"type": "string", "minLength": 1},
+        "SizeMiB": {"$ref": "#/$defs/positiveInt"},
+        "UsedMiB": {"$ref": "#/$defs/nonnegativeInt"}
+      }
+    },
+    "gpu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Index", "Name", "MemoryMiB"],
+      "properties": {
+        "Index": {"$ref": "#/$defs/nonnegativeInt"},
+        "Name": {"type": "string", "minLength": 1},
+        "BusId": {"type": "string", "minLength": 1},
+        "MemoryMiB": {"$ref": "#/$defs/positiveInt"},
+        "ReservedMiB": {"$ref": "#/$defs/nonnegativeInt"},
+        "TemperatureC": {"$ref": "#/$defs/nonnegativeInt"},
+        "IdleUtilPercent": {"$ref": "#/$defs/percentage"}
+      }
+    },
+    "machine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Hostname": {"type": "string", "minLength": 1},
+        "CpuModel": {"type": "string", "minLength": 1},
+        "Sockets": {"$ref": "#/$defs/positiveInt"},
+        "CoresPerSocket": {"$ref": "#/$defs/positiveInt"},
+        "ThreadsPerCore": {"$ref": "#/$defs/positiveInt"},
+        "CpuUserPercent": {"anyOf": [{"$ref": "#/$defs/decimalPercentage"}, {"type": "null"}]},
+        "CpuSystemPercent": {"$ref": "#/$defs/decimalPercentage"},
+        "CpuWaitPercent": {"$ref": "#/$defs/decimalPercentage"},
+        "MemoryMiB": {"$ref": "#/$defs/positiveInt"},
+        "MemoryUsedMiB": {"$ref": "#/$defs/nonnegativeInt"},
+        "SwapMiB": {"$ref": "#/$defs/nonnegativeInt"},
+        "SwapUsedMiB": {"$ref": "#/$defs/nonnegativeInt"},
+        "UptimeMinutes": {"$ref": "#/$defs/nonnegativeInt"},
+        "LoadAverage": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": 0}},
+        "DriverVersion": {"$ref": "#/$defs/optionalText"},
+        "DriverCudaVersion": {"$ref": "#/$defs/optionalText"},
+        "ToolkitCudaVersion": {"$ref": "#/$defs/optionalText"},
+        "Disks": {"type": "array", "items": {"$ref": "#/$defs/disk"}},
+        "Gpus": {"type": "array", "items": {"$ref": "#/$defs/gpu"}},
+        "Processes": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/process"}, {"required": ["Pid"], "properties": {"Pid": {"minimum": 1}}}]}}
+      }
+    }
+  }
+}

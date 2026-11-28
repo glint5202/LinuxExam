@@ -1,0 +1,34 @@
+{
+  "SchemaVersion": 1,
+  "Name": "fastqc",
+  "EnablePlaceholderFilters": true,
+  "Help": "Usage: fastqc [-o DIRECTORY] [-t 1|2|4|8] INPUT\n  -o, --outdir DIRECTORY  Write the HTML report to an existing directory (default: current directory).\n  -t, --threads THREADS   Record the requested worker count.\nTraining simulation for one virtual input file per invocation.",
+  "Version": "FastQC training simulation 1.0",
+  "Arguments": [
+    {"Id": "input", "Required": true},
+    {"Id": "outdir", "Kind": "option", "Flags": ["-o", "--outdir"], "Default": "."},
+    {"Id": "threads", "Kind": "option", "Flags": ["-t", "--threads"], "Default": "1", "Choices": ["1", "2", "4", "8"]}
+  ],
+  "Rules": [
+    {
+      "When": [{"Kind": "file-readable", "Value": "{{input}}", "Negate": true}],
+      "Error": "fastqc: cannot open {{input}}\n",
+      "ExitCode": 1
+    },
+    {
+      "When": [{"Kind": "directory-exists", "Value": "{{outdir}}", "Negate": true}],
+      "Error": "fastqc: output directory {{outdir}} is unavailable\n",
+      "ExitCode": 1
+    },
+    {
+      "Output": "Analysis complete for {{input}}\nReport: {{outdir}}/{{input|basename:.fastq.gz,.fq.gz,.fastq,.fq}}_fastqc.html\n",
+      "Effects": [
+        {
+          "Kind": "write-file",
+          "Path": "{{outdir}}/{{input|basename:.fastq.gz,.fq.gz,.fastq,.fq}}_fastqc.html",
+          "Content": "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>FastQC training report</title>\n<h1>FastQC training report</h1>\n<p>Input: {{input|html}}</p>\n<p>Workers requested: {{threads}}</p>\n<p>Simulated results for training. Quality metrics are illustrative.</p>\n<h2>Summary</h2>\n<ul><li>Basic Statistics: PASS</li><li>Per base sequence quality: PASS</li><li>Adapter Content: PASS</li></ul>\n<h2>Basic Statistics</h2>\n<table><thead><tr><th>Measure</th><th>Value</th></tr></thead><tbody>\n<tr><td>Total Sequences</td><td>10000</td></tr>\n<tr><td>Sequence length</td><td>150</td></tr>\n<tr><td>%GC</td><td>48</td></tr>\n</tbody></table>\n</html>\n"
+        }
+      ]
+    }
+  ]
+}
