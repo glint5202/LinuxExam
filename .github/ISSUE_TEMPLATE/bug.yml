@@ -1,0 +1,45 @@
+name: 软件问题 / Bug report
+description: 使用合成样例报告可复现的问题。 Report a reproducible bug using fictional data.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这是公开报告。请勿上传真实答卷、教师私钥、成绩表或含考生身份的日志。安全漏洞请[私密报告](https://github.com/glint5202/LinuxExam/security/advisories/new)。
+        This report is public. Do not attach real submissions, teacher keys, grades or logs identifying students. [Report security vulnerabilities privately](https://github.com/glint5202/LinuxExam/security/advisories/new).
+  - type: dropdown
+    id: edition
+    attributes:
+      label: 语言版本 / Edition
+      options:
+        - 中文版 / Chinese
+        - 英文版 / English
+        - 两者 / Both
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 软件版本 / LinuxExam version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows 版本 / Windows version
+      placeholder: Windows 11 x64, 24H2
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 请从教师端、学生端或 CLI 的具体操作开始。 Describe what you did in the teacher app, student app or CLI.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期与实际结果 / Expected and actual results
+    validations:
+      required: true
