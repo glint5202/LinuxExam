@@ -1,10 +1,10 @@
-# LinuxExam 1.0.0（本地修复版）
+# LinuxExam 1.0.0 中文版
 
 [教师手册](docs/teacher-guide.md) · [学生手册](docs/student-guide.md) · [教师 CLI](docs/cli.md) · [MIT 许可证](LICENSE)
 
-教师完整解压本地构建的便携版后运行 `teacher.exe`。学生向任课教师领取本场学生包和开考口令，交卷后将生成的 `.examanswer` 文件发给教师。
+教师完整解压中文版教师 ZIP 后运行 `teacher.exe`。学生向任课教师领取本场学生包和开考口令，交卷后将生成的 `.examanswer` 文件发给教师。
 
-本版面向 Windows 10/11 x64 和 .NET Framework 4.8。正式考试前，请用拟发布的试卷做一次交卷、收卷和成绩导出测试，并核对本版已知限制。[已知问题与使用注意](docs/known-issues.md)
+本版面向 Windows 10/11 x64 和 .NET Framework 4.8。正式考试前，请用拟发布的试卷做一次交卷、收卷和成绩导出测试，并核对本版已知限制。[1.0.0 双语版完整已知问题清单](https://github.com/glint5202/LinuxExam/blob/main/KNOWN-ISSUES.md)
 
 LinuxExam 是用于 Windows 的便携式 Linux 实操考试软件。教师制作一次性考试包，学生在本机的模拟终端作答，交回一份加密附件，教师人工阅卷。虚拟服务器的 CPU、GPU、磁盘、文件和环境变量可以全卷预设，也可逐题调整。科研工具由教师编辑的模板模拟，考生电脑无需实际配备题设硬件或安装科研软件。
 
@@ -14,13 +14,13 @@ LinuxExam 是用于 Windows 的便携式 Linux 实操考试软件。教师制作
 
 ![学生端合成试考：模拟终端、题面和小问作答区](docs/images/student-terminal.png)
 
-## 此修复版的变化
+## 相对预发行版的变化
 
 教师工作台与 CLI 按小问合并评分。只填评语也可保存，导出可读答卷时会重新扫描收卷目录。首次用 CLI 评分，请先用 `grades-save` 建立评分文件。新一轮成绩可用 `NewRun=true` 输出到独立目录。
 
 学生自检会试写与存档和答卷等长的文件。作答期间若出现等待写盘提示，请保持窗口打开，程序会重试保存已经执行的操作。Vim 记录保留按键、时间、选项查询和搜索绕回的反馈，并区分直接退出与保存退出。模拟终端支持 `ls -t` 按修改顺序排序，`df` 可观察挂载点用量随文件变化而增减。教师阅卷时可以核对文件修改顺序和按最终文件快照计算的磁盘用量。
 
-修复细节和适用边界见[版本说明](docs/known-issues.md)和[验证说明](docs/verification.md)。教师便携包可按下方“环境与构建”生成。
+修复细节和适用边界见[预发行版问题修复记录](docs/known-issues.md)和[验证说明](docs/verification.md)。教师便携包可按下方“环境与构建”生成。
 
 ## 开一场考试
 

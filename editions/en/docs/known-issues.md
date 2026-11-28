@@ -1,4 +1,6 @@
-# Known issues in LinuxExam 1.0.0
+# LinuxExam 1.0.0 baseline findings and fixes
+
+For findings from both editions, see the [full 1.0.0 known issues list](https://github.com/glint5202/LinuxExam/blob/main/KNOWN-ISSUES.md). The Release also includes an offline copy named `KNOWN-ISSUES.md`.
 
 The English edition is based on the final Chinese build. The following findings were recorded on that build and are carried forward. The issue numbers below refer to the final exploratory review. The earlier fixes listed at the end are already included.
 

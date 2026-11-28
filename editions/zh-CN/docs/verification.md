@@ -1,6 +1,6 @@
-# Project verification
+# 项目验证
 
-The portable application targets Windows x64 with .NET Framework 4.8 or later. Run the following from a writable source checkout. Each GUI test uses an STA WinForms harness. Fixtures, keys and attempts are generated locally.
+便携版面向 Windows x64 和 .NET Framework 4.8 或更高的 4.x 版本。在中文版源码目录运行以下命令。GUI 测试使用单线程单元（STA）的 WinForms 测试程序，试卷、密钥和作答记录均在本地生成。第二条命令启用真实网络校时测试，第三条启用 Windows 目录联接测试。
 
 ```powershell
 .\test.ps1 -CheckClosedDeadline
@@ -8,53 +8,52 @@ The portable application targets Windows x64 with .NET Framework 4.8 or later. R
 .\tests\cli-preview.ps1 -Distribution .\artifacts\portable -CheckJunction
 ```
 
-| Check | Observed behavior or assertion |
+| 检查项 | 验证内容 |
 | --- | --- |
-| Student environment diagnostics | The standalone checker runs through cmd.exe. The student GUI and temporary student CLI report missing files, a damaged exam package and unusable storage before login. Tests use synthetic packages and preserve existing files when a path is blocked. |
-| Resource and template tests | Virtual CPU/memory, 8 TiB filesystem, NVIDIA query and loop, PID, device selection, software input checks, file and process effects, rollback |
-| Shell tests | Quotes, globbing, loops, script arguments, redirection, pipelines, POSIX character classes, tar content round trip, Vim save/discard, top exit, simulated FastQC |
-| Command inventory | `command-matrix.cs` exercises all 36 registered shell names plus `:`, `[`, `.`, `for` and `if`. The check compares the exercised names with the runtime registry. Resource tests cover all 12 machine/process commands, the bundled FastQC template and test fixtures for teacher-defined commands. |
-| Permissions | Octal and symbolic chmod, recursive changes, read/write/execute checks, directory traversal, scripts, copy and archive operations. The GUI and encrypted-answer tests check the initial file mode, resume, teacher evidence and the final file mode. |
-| Student form harness | Identity, notes hidden before exam, internal editing, command and text persistence, recovery, final button, timer submission, decrypting the same sealed attachment |
-| Teacher form harness | GUI and JSON editing, new virtual file and template parameter/rule, simulated execution, evidence lookup, private teacher notes, manual scores and persisted comments |
-| Crypto and clock | Wrong password/key, modified package/answer, authenticated mode, encrypted primary/backup, abrupt child exit recovery, replay after seal, negative local clock delta, simulated suspend, real HTTPS sampling when requested |
-| Recovery and evidence | Missing or mismatched identity at formal resume, retry after a transient checkpoint write failure, interrupted delivery after sealing, incomplete identity match fields, per-student clock and focus history in the grading UI |
-| End-to-end CLI | New command supplied by JSON, formal ZIP and managed temporary student isolation, commands plus text across sessions, attachment deduplication, partial batch error, teacher scoring, contact field omitted from CSV |
-| Managed temporary student | The teacher GUI and CLI discover the same managed student. Mixed GUI/CLI calls exercise shared identity, answers, terminal state and the deadline. The temporary key opens the submitted answer in the teacher grader. Tests check cleanup around active and unrelated files and compare both GUI binaries. |
-| Closed deadline | A one-minute exam is opened and the client process exits. After 62 seconds of actual elapsed time the next launch seals the last saved attempt |
-| Global Linux settings | Inheritance, per-question hardware overrides, shared virtual files and environment variables, independent question state, save/reload and simulated commands. Legacy paper digests are checked for default and custom opening text. |
-| Headless teacher workflows | The teacher CLI authoring, preview and parity suites drive real executables. They exercise command discovery, editing incomplete drafts, scene inheritance, persisted trial state, student-visible questions, formal package isolation, grade rollback, and optional private notes. |
-| Teacher workflows | Field deletion, two-candidate navigation while scoring, direct review export, quick command creation, and full template editing. The student login check inspects the text and position of the published notice. |
-| Readable answer export | Markdown can be exported before any grades exist. Tests check question text, student answers, terminal evidence, final virtual files, ordered candidate identity fields, missing optional values, identity isolation across attempts, CSV and graded HTML privacy settings and opt-in matching teacher notes. |
+| 学生端环境检查 | 独立检查器通过 `cmd.exe` 运行。学生 GUI 和临时学生 CLI 在登录前报告缺失文件、损坏的考试包和不可写的存储位置。测试使用合成考试包，并检查路径被占用时已有文件得到保留。 |
+| 资源与模板 | 虚拟 CPU、内存、8 TiB 文件系统、NVIDIA 查询及循环、进程号、设备选择、软件输入检查、文件和进程变化，以及操作回滚。 |
+| Shell | 引号、通配符、循环、脚本参数、重定向、管道、POSIX 字符类、tar 归档和解包后的内容、Vim 保存与放弃修改、退出 top，以及模拟 FastQC。 |
+| 命令覆盖 | `command-matrix.cs` 将测试过的名称与运行时注册表对照，覆盖 36 个已注册的 Shell 命令名，以及 `:`、`[`、`.`、`for` 和 `if`。资源测试覆盖 12 个机器与进程命令、内置 FastQC 模板及自定义命令样例。 |
+| 权限 | 八进制和符号形式的 chmod、递归修改、读写执行权限、目录遍历、脚本、复制和归档。GUI 和加密答卷测试还检查初始文件权限、恢复作答、教师端证据和最终权限。 |
+| 学生窗口 | 登记身份、开考前隐藏备注、窗口内编辑、命令和文字答案的保存与恢复、交卷按钮、到时交卷，以及重复解密同一份已封卷附件。 |
+| 教师窗口 | 界面和 JSON 编辑、新建虚拟文件和模板参数或规则、模拟执行、查阅证据、教师私有备注、人工评分和评语保存。 |
+| 加密与时钟 | 错误口令或密钥、试卷包或答卷被修改、考试模式校验、加密的主存档和备份、子进程意外退出后的恢复、封卷后重放、本机时钟倒退、模拟挂起及可选的真实 HTTPS 校时。 |
+| 恢复与证据 | 正式续答时身份缺失或不符、临时写盘失败后的重试、封卷后交付中断、身份匹配字段不完整，以及评分界面按考生显示时钟和窗口焦点记录。 |
+| CLI 端到端 | 从 JSON 添加命令、隔离正式学生包与临时预演、跨会话保留命令和文字作答、附件去重、批处理部分失败、教师评分，以及按设置从 CSV 中省略联系方式。 |
+| 临时学生端 | 教师 GUI 和 CLI 可找到同一预演实例。混合调用共享登记信息、作答、终端状态和截止时间。教师端可用临时密钥打开预演答卷；测试也核对两个学生 GUI 程序，并检查清理操作对正在使用的文件和无关文件的处理。 |
+| 关闭程序后到时 | 打开一分钟考试并退出程序，实际等待 62 秒后再次启动，检查程序是否封存最后保存的作答。 |
+| 全卷 Linux 环境 | 全局继承、逐题覆盖硬件、共享虚拟文件和环境变量、各题独立状态、保存和重载、模拟命令。针对默认和自定义开考提示分别校验旧试卷摘要。 |
+| 无界面教师操作 | CLI 出题、预演和接口测试均调用实际程序，覆盖命令发现、编辑未完成草稿、场景继承、连续试运行、学生可见题目、正式包隔离、评分回滚和按需导出教师备注。 |
+| 教师操作流程 | 删除字段、评分时切换两名考生、直接导出可读答卷、创建快速命令、完整编辑模板。学生登录测试检查开考公告的文字和显示位置。 |
+| 可读答卷导出 | 尚未评分时即可导出 Markdown。检查题干、作答、终端证据、最终虚拟文件、登记字段顺序、缺失的选填值、不同考生间的身份隔离、CSV 和评分 HTML 的隐私设置，以及按需附加匹配的教师备注。 |
 
-### Local repair build
+## 从预发行版到正式版的回归检查
 
-- The storage-path suite uses a .NET client configured with the legacy Windows path limit. It checks the longest possible answer name before login, the actual name and checkpoint paths before an attempt starts, and delivery for a shorter identity in the same directory.
-- The grading checks exercise two writers, same-item conflicts, comment-only entries, recorded zero scores, late answer arrivals, missing grade files and concurrent exports to one destination.
-- The persistence harness injects filesystem write failures and checks operation and event counts after retry, expiry and restart. The Vim checks compare retained key input and action outcomes with the live terminal output.
-- Filesystem tests exercise modification ordering and changes in logical disk usage with nested mounts and moves. Separate-process preview and resume checks use the initial paper as the disk usage baseline.
-- The readable-report checks compare the final disk totals and a touch-only change with the student's terminal, including a case where disk usage is the only changed machine resource. A historical submission keeps its original terminal events when the teacher recalculates usage from the file snapshots.
-- Vim checks cover option queries, searches that wrap, writing a modified buffer, and closing an unmodified buffer. A write-and-exit event requires a successful write to a virtual file.
-- Path tests cover a one-character student work directory among occupied sibling names and a valid 257-character teacher grade path. The grading tests read and update the file after creation.
+- 路径测试使用启用旧版 Windows 路径长度限制的 .NET 客户端，检查登录前预计的最长答卷名、开考前的实际答卷和存档路径，以及在同一目录中使用较短登记值时的交卷流程。另测了相邻名称已被占用时的单字符学生工作目录，以及可正常创建、读取和更新的 257 字符教师评分路径。
+- 评分测试覆盖两个写入方、同一评分项的修改冲突、仅填评语、明确给 0 分、迟到答卷、缺失的评分文件，以及并发导出到同一目录。
+- 存档测试模拟写盘失败，再核对重试、到时和重启后的操作数及事件数。Vim 测试将保留的按键和结果与当前终端对照，覆盖选项查询、搜索绕回、写入已修改的缓冲区和关闭未修改的缓冲区。只有成功写入虚拟文件后退出，才应记为保存退出。
+- 文件系统测试覆盖修改顺序、嵌套挂载点、移动文件后的逻辑用量变化。预演与恢复作答在独立进程中以初始试卷为磁盘用量基准。可读答卷的测试对照学生终端核验最终用量、只更新修改时间的文件、仅磁盘用量变化的场景；按快照重算历史答卷用量时也核对原有终端事件。
+- Shell 测试覆盖管道各阶段独立的工作目录和环境、从左到右的重定向，以及连续的 `tar -C` 参数。出题测试覆盖发布时登记字段标签和 UTF-8 开考提示的长度限制。Vim 分别测试 LF 和 CRLF 换行时的保存文本长度上限。
+- 兼容性测试覆盖版本 1 试卷中登记字段属性的历史排列顺序及教师密钥中的摘要；字段值和表单字段顺序仍影响匹配。学生窗口测试覆盖接近输入上限时粘贴 Unicode 辅助平面字符和字面小于号。教师 CLI 测试覆盖在较深的本地目录一次导出多份报告。
 
-The local acceptance tests also cover separate working directories and environments for shell pipeline stages, left-to-right redirections, and successive `tar -C` operands. The authoring checks exercise the field-label and UTF-8 opening-information limits at publication. Vim tests exercise the saved text limit with LF and CRLF line endings.
+## 区域设置、附件名与 Vim 记录大小
 
-The compatibility checks cover historical identity-field property orders in version 1 papers and teacher-key digests. Field values and the order of the identity form still matter. The student form tests include pasting near the input limit with a supplementary Unicode character and a literal less-than sign. The teacher CLI tests include exporting multiple reports in a deep local directory.
+区域测试在进程内分别使用 zh-CN、zh-TW、zh-HK、en-US、en-GB、en-CA 和 en-BE，核对小数评分及导出。评分界面采用当前区域的小数分隔符，CSV 使用固定数字格式。中文版界面接受中英文试题和作答。
 
-Regional verification covers Chinese and English settings. Tests exercise decimal scores in zh-CN, zh-TW, zh-HK, en-US, en-GB, en-CA and en-BE without changing the workstation settings. The grader uses the current region's decimal separator. CSV uses an invariant numeric format. The application has Chinese interface text and accepts both English and Chinese content.
+附件名测试包含基本多文种平面以外的汉字。文件名前缀按 UTF-16 代码单元限制长度，保留完整字符。重新打开旧版已封存答卷时，沿用交卷时记录的文件名。
 
-Attachment naming tests include Chinese characters outside the Basic Multilingual Plane. The filename prefix is bounded in UTF-16 code units without splitting a character. Reopening older sealed submissions preserves the filename recorded at submission.
+下表来自 Windows 11 x64 上的同一份试卷和同一组 135 次 Vim 按键。两个版本的 CLI 返回的视口内容逐字节一致。大小仅代表这一测试样例。
 
-The following byte counts were measured on Windows 11 x64 with the original build and the local repair build using the same paper and 135 Vim key events. The CLI returned identical viewport bytes in both runs. These measurements describe this fixture.
-
-| Measured object | Original (bytes) | Repair (bytes) |
+| 测量对象 | 修改前（字节） | 修改后（字节） |
 | --- | ---: | ---: |
-| JSON for the 135 key events | 245181 | 38052 |
-| JSON for all events | 248179 | 41140 |
-| Saved checkpoint | 254269 | 47213 |
-| Authenticated seal | 255005 | 47981 |
-| Encrypted answer attachment | 255133 | 48109 |
+| 135 次按键事件的 JSON | 245181 | 38052 |
+| 全部事件的 JSON | 248179 | 41140 |
+| 已保存的作答存档 | 254269 | 47213 |
+| 带认证的封卷文件 | 255005 | 47981 |
+| 加密答卷附件 | 255133 | 48109 |
 
-This release was exercised on a Windows x64 workstation (build 26300). Windows 10 compatibility is a target without a separate machine test. Offscreen form harnesses do not test physical IME composition, a human interacting with native file pickers, or visual layout on every display scale. The sleep/clock test advances the test fixture state; it does not suspend the user's computer or alter its clock. The public schema and deployment materials use independently written test content.
+## 实机范围与加密检查
 
-The package uses PBKDF2-HMAC-SHA256 with a random 32-byte salt and 600,000 iterations. The paper, checkpoint and answer use AES-256-CBC and separate HMAC-SHA256 keys derived for each purpose. The reader verifies the header and ciphertext MAC before decrypting. Each published package has a fresh RSA-3072 key pair. Each submission uses a fresh random secret wrapped with RSA-OAEP-SHA256 for the teacher. Successful decryption checks the archived paper against the digest held with the teacher's private key. The pre-login checksum detects damage and does not authenticate the publisher. [Microsoft guidance on authenticating CBC ciphertext before decryption](https://learn.microsoft.com/en-us/dotnet/standard/security/vulnerabilities-cbc-mode)
+实机测试使用 Windows 11 x64（内部版本 26300）。Windows 10 x64 尚缺单独实机验收。离屏窗口测试未覆盖物理键盘的输入法组合输入、人工操作系统文件选择器，以及每种显示缩放比例下的布局。休眠和时钟测试推进的是测试样例的状态。公开 Schema 和分发材料使用独立编写的测试内容。
+
+考试包使用 PBKDF2-HMAC-SHA256、随机 32 字节盐和 600,000 次迭代。试卷、存档和答卷使用 AES-256-CBC，并按用途分别派生 HMAC-SHA256 密钥；读取时先校验文件头和密文的消息认证码，再解密。每次发布生成新的 RSA-3072 密钥对，每份答卷的随机密钥材料使用 RSA-OAEP-SHA256 封装给教师。解密成功后，还会对照教师私钥文件中的摘要核对归档试卷。登录前的校验用于发现包损坏，发布者身份需另行核实。[微软关于 CBC 密文认证的说明](https://learn.microsoft.com/en-us/dotnet/standard/security/vulnerabilities-cbc-mode)

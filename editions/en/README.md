@@ -22,7 +22,7 @@ Use the same registration details, password and local data folder to resume. Tim
 - [Teacher guide](docs/teacher-guide.md) and [student guide](docs/student-guide.md)
 - [CLI reference](docs/cli.md), [draft authoring](docs/cli-authoring.md), [student previews](docs/cli-preview.md) and [publication and grading](docs/cli-workflow.md)
 - [Simulated software and machines](docs/templates.md)
-- [Known issues in this build](docs/known-issues.md), [verification](docs/verification.md) and [privacy and retention](docs/privacy.md)
+- [Full 1.0.0 known issues list](https://github.com/glint5202/LinuxExam/blob/main/KNOWN-ISSUES.md) · [Earlier findings and fixes](docs/known-issues.md), [verification](docs/verification.md) and [privacy and retention](docs/privacy.md)
 - [License](LICENSE), [component notices](THIRD-PARTY-NOTICES.md) and [provenance](docs/provenance.md)
 
 ## Build from the source ZIP
@@ -37,6 +37,12 @@ In Windows PowerShell 5.1 or PowerShell 7, run these commands from the extracted
 
 The build uses the Windows x64 .NET Framework C# compiler and system libraries. It writes the four application entry points under `artifacts/portable`. The packaging script writes the English teacher and source ZIPs and a SHA-256 manifest under `artifacts/release`. Append `-Network` to the test command for live HTTPS clock tests and `-CheckJunction` for junction tests. [Microsoft .NET Framework installation guide](https://learn.microsoft.com/en-us/dotnet/framework/install/on-windows-and-server)
 
-## Why the project exists
+## Why I made LinuxExam
 
-The author works in bioinformatics and wants new lab members to practise Linux before using a shared cluster. A practical exam shows what students actually typed, the files they produced, and how they explain their work. A portable offline application fits a lab without an approved online exam service. Local timestamps and optional network time give the teacher context when reviewing attempts. The author credits AI with producing the repository's implementation and teaching materials and assisting with the original project description.
+I work in bioinformatics. Sooner or later, everyone who joins our lab needs Linux. Now that AI can give you a list of commands in seconds, I’ve noticed less incentive to learn the basics from scratch. We share a computing cluster. If someone runs a command from an AI answer before they understand which files it will change, a single mistake could affect someone else’s work. I want new lab members to pass a basic Linux exam before using the server.
+
+I want to see students use Linux for themselves. A few short written answers also let me hear, in their own words, what they think their commands did. Under our school’s network security requirements, we don’t have a machine available to host an online exam. That’s why I wrote LinuxExam. On a Windows PC that meets the requirements, students can unzip the exam and start, without installing Linux or a virtual machine.
+
+I set up the simulated Linux environment and write the questions in the teacher application. Each exam gets its own student package. Students finish on their own computers and email me their encrypted submissions. I can see which commands they ran and which files they left behind, then grade the work myself or export it for AI-assisted grading. The application also records local time, network time checks and exam activity so I can look back if something needs a closer look. For a small lab like ours, it’s enough to run a practical exam and see who’s ready to use the server.
+
+**On AI:** Apart from this author’s note, everything in this repository was made by AI. Even this note was polished by AI on its own initiative.

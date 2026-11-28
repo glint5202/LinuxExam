@@ -1,4 +1,6 @@
-# LinuxExam 1.0.0 本地修复版使用说明
+# LinuxExam 1.0.0 预发行版问题修复记录
+
+下表记录从预发行版到正式版的七项修复。正式版后续验收发现的问题汇总在[中英文已知问题清单](https://github.com/glint5202/LinuxExam/blob/main/KNOWN-ISSUES.md)，Release 附件中也有可离线查阅的同名文件 `KNOWN-ISSUES.md`。
 
 | 原预发行版问题 | 修复后的行为 |
 | --- | --- |
