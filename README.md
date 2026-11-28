@@ -34,6 +34,14 @@ Set-Location editions/en
 
 构建结果位于该语言目录的 `artifacts/portable`，ZIP 位于 `artifacts/release`。Builds write the portable application to `artifacts/portable` and the archives to `artifacts/release` under the selected edition. [中文项目说明](editions/zh-CN/README.md) · [English project guide](editions/en/README.md)
 
+## 作者的话 · Author’s note
+
+**关于 AI：** 除了这段作者的话，这个仓库里的其他内容都是 AI 制作的。就连这段话，也是 AI 主动帮我润色的。
+
+**On AI:** Apart from this author’s note, everything in this repository was made by AI. Even this note was polished by AI on its own initiative.
+
+[为什么做这个项目](editions/zh-CN/README.md#为什么做这个项目)
+
 ## 许可 · License
 
 [MIT License](LICENSE) · [中文第三方说明](editions/zh-CN/THIRD-PARTY-NOTICES.md) · [Third-party notices](editions/en/THIRD-PARTY-NOTICES.md)
