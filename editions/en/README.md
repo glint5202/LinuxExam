@@ -22,7 +22,7 @@ Use the same registration details, password and local data folder to resume. Tim
 - [Teacher guide](docs/teacher-guide.md) and [student guide](docs/student-guide.md)
 - [CLI reference](docs/cli.md), [draft authoring](docs/cli-authoring.md), [student previews](docs/cli-preview.md) and [publication and grading](docs/cli-workflow.md)
 - [Simulated software and machines](docs/templates.md)
-- [Full 1.0.0 known issues list](https://github.com/glint5202/LinuxExam/blob/main/KNOWN-ISSUES.md) · [Earlier findings and fixes](docs/known-issues.md), [verification](docs/verification.md) and [privacy and retention](docs/privacy.md)
+- [Full 1.0.0 known issues list](docs/known-issues.md) · [Earlier findings and fixes](docs/earlier-fixes.md), [verification](docs/verification.md) and [privacy and retention](docs/privacy.md)
 - [License](LICENSE), [component notices](THIRD-PARTY-NOTICES.md) and [provenance](docs/provenance.md)
 
 ## Build from the source ZIP

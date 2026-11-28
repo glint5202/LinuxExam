@@ -16,3 +16,7 @@ Extract the entire teacher ZIP and open `teacher.exe`. To try the workflow, load
 实测覆盖 Windows 11 x64、七种中英文区域设置下的评分与导出，以及中英文版之间的续答、交卷和解密。Windows 10 x64 是目标平台，尚缺独立实机验收；本轮未验收 SMB 双机共享。随发行附件提供 `KNOWN-ISSUES.md` 和 `SHA256SUMS.txt`。用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 核对下载文件。
 
 Testing covered Windows 11 x64, grading and export under seven Chinese and English regional settings, and cross-edition resume, submission and decryption. Windows 10 x64 is a target without a separate hardware acceptance run. Two-machine SMB sharing was outside the test scope. The release assets include `KNOWN-ISSUES.md` and `SHA256SUMS.txt`. Use PowerShell's `Get-FileHash -Algorithm SHA256` to check downloaded files.
+
+教师包与配套源码包已更新随包文档。解压后，从 README 打开 `docs/known-issues.md` 即可离线阅读完整清单。程序版本仍为 1.0.0。GitHub 自动生成的源码归档保留初次发布时的标签快照；含本次文档修订的分语言源码请选上表的 ZIP。
+
+The teacher and matching source ZIPs include the revised documentation. After extraction, open `docs/known-issues.md` from the README for the complete offline list. The application version remains 1.0.0. GitHub’s automatically generated source archives reflect the original release tag. For source with the revised guides, choose the language-specific ZIP in the table above.

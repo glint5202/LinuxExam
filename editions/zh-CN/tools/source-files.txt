@@ -6,6 +6,7 @@ docs/provenance.md
 docs/templates.md
 docs/verification.md
 docs/known-issues.md
+docs/earlier-fixes.md
 docs/teacher-guide.md
 docs/student-guide.md
 docs/images/student-terminal.png
